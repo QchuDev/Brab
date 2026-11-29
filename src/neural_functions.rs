@@ -3,6 +3,11 @@ use std::collections::HashMap;
 use nalgebra::DVector;
 
 // ==================================== REGISTRY =========================================||
+
+// TODO:
+// Is a registry really needed for getting the funcions? better to send them directly into
+// network's config
+
 pub struct FunctionsRegistry {
     activation_functions: HashMap<String, Box<dyn ActivationFunction>>,
     cost_functions: HashMap<String, Box<dyn CostFunction>>,
@@ -70,18 +75,19 @@ pub trait CostFunction: Send + Sync {
 }
 
 // ==================================== DEFAULT ACTIVATION FUNCTIONS ==========================================||
-pub struct Sigmoid {}
+#[derive(Default)]
+pub struct Sigmoid;
 impl Sigmoid {
-    pub const fn new() -> Self {
-        Self {}
+    pub const fn new() -> Sigmoid {
+        Self
     }
 }
 impl ActivationFunction for Sigmoid {
     fn fun(&self, x: DVector<f64>) -> DVector<f64> {
-        x.map(|x_i| sigmoid(x_i))
+        x.map(sigmoid)
     }
     fn prime(&self, x: DVector<f64>) -> DVector<f64> {
-        x.map(|x_i| sigmoid_prime(x_i))
+        x.map(sigmoid_prime)
     }
     fn name(&self) -> String {
         "sigmoid".to_string()
@@ -93,8 +99,8 @@ fn sigmoid(x: f64) -> f64 {
 fn sigmoid_prime(x: f64) -> f64 {
     sigmoid(x) * (1f64 - sigmoid(x))
 }
-
-pub struct SoftMax {}
+#[derive(Default)]
+pub struct SoftMax;
 impl SoftMax {
     pub const fn new() -> Self {
         Self {}
@@ -114,10 +120,11 @@ impl ActivationFunction for SoftMax {
 }
 
 // ==================================== DEFAULT COST FUNCTIONS ==========================================||
-pub struct Mse {}
+#[derive(Default)]
+pub struct Mse;
 impl Mse {
-    pub const fn new() -> Self {
-        Self {}
+    pub const fn new() -> Mse {
+        Self
     }
 }
 impl CostFunction for Mse {
@@ -131,7 +138,8 @@ impl CostFunction for Mse {
     }
 }
 
-pub struct CrossEntropy {}
+#[derive(Default)]
+pub struct CrossEntropy;
 impl CrossEntropy {
     pub const fn new() -> Self {
         Self {}

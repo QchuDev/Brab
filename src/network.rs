@@ -41,12 +41,12 @@ impl<'a> NeuralNetwork<'a> {
             ));
         }
 
-        return Self {
+        Self {
             layers: new_layers,
             weights: new_weights,
             num_layers: new_num_layers,
             cst_fn: config.new_cst_fn,
-        };
+        }
     }
 
     /// Feed with an input to update the layers of the Neural Network
@@ -78,7 +78,7 @@ impl<'a> NeuralNetwork<'a> {
 
         // Compute output_error
         let context: NeuralFunctionContext = NeuralFunctionContext {
-            a: &self.get_output(),
+            a: self.get_output(),
             y: &expected,
             z: &self.layers[self.num_layers - 1].z,
             activ_fn: self.layers[self.num_layers - 1].activation,
@@ -102,18 +102,17 @@ impl<'a> NeuralNetwork<'a> {
         let mut nabla_w = Vec::new();
 
         // iterate for each layer and use the errors to compute the partial derivative of each value
-        for l in 1..self.num_layers {
-            nabla_b.push(deltas[l].clone()); //  <<< hmmmm... check that
-            nabla_w.push(&deltas[l] * &self.get_layer(l - 1).a.transpose());
+        for (l, delta) in deltas.iter().enumerate().take(self.num_layers).skip(1) {
+            nabla_b.push(delta.clone()); //  <<< hmmmm... check that
+            nabla_w.push(delta * &self.get_layer(l - 1).a.transpose());
         }
 
-        return Some(ParametersGradient { nabla_w, nabla_b });
+        Some(ParametersGradient { nabla_w, nabla_b })
     }
 
     // GETTERS & SETTERS vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
     pub fn get_output(&self) -> &DVector<f64> {
-        let ret = self.layers[self.num_layers - 1].get_a();
-        ret
+        self.layers[self.num_layers - 1].get_a()
     }
 
     pub fn set_weight(&mut self, i: usize, new_w: DMatrix<f64>) {
