@@ -53,7 +53,7 @@ impl Trainer {
             println!("Processed {}/{} epochs", _e + 1, epochs);
         }
 
-        return Ok(results);
+        Ok(results)
     }
 }
 

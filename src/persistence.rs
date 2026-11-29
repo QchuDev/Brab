@@ -1,15 +1,10 @@
-use core::num;
 use std::{error::Error, vec};
 
 use nalgebra::{DMatrix, DVector};
 use safetensors::{Dtype, SafeTensors, serialize_to_file, tensor::TensorView};
 use tuple_conv::TupleOrVec;
 
-use crate::{
-    config::NetworkConfig,
-    network::{self, NeuralNetwork},
-    neural_functions::FunctionsRegistry,
-};
+use crate::{config::NetworkConfig, network::NeuralNetwork, neural_functions::FunctionsRegistry};
 
 // TODO: Rework the persistence, save more stuff to load better
 
@@ -70,7 +65,7 @@ impl NetworkPersistence {
         // 3) Serialize everything in one go.
         serialize_to_file(file_data, None, std::path::Path::new(file_path))?;
 
-        return Ok("Neural Network correctly saved".to_string());
+        Ok("Neural Network correctly saved".to_string())
     }
 
     pub fn load<'a>(
@@ -147,8 +142,10 @@ impl NetworkPersistence {
 fn tensor_to_f64(view: &TensorView) -> (Vec<f64>, Vec<usize>) {
     let data: Vec<f64> = view
         .data()
-        .chunks_exact(8)
-        .map(|c| f64::from_le_bytes(c.try_into().unwrap()))
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .map(|c| f64::from_le_bytes(*c))
         .collect();
     (data, view.shape().to_vec())
 }

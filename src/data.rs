@@ -1,5 +1,7 @@
 use nalgebra::DVector;
 
+// TODO: DataProvider could have the transformations from different native forms of data to Vec<TrainData>
+
 pub trait DataProvider {
     fn get_data(&self) -> Vec<TrainData>;
 }

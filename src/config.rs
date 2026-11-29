@@ -11,12 +11,7 @@ pub struct NetworkConfig<'a> {
 }
 impl<'a> NetworkConfig<'a> {
     pub fn new() -> Self {
-        NetworkConfig {
-            layers_sizes: vec![4, 3, 2],
-            new_act_fn: &SIGMOID,
-            new_cst_fn: &CROSS_ENTROPY,
-            has_softmax: true,
-        }
+        Self::default()
     }
 
     pub fn with_shape(mut self, shape: &[usize]) -> Self {
@@ -41,5 +36,16 @@ impl<'a> NetworkConfig<'a> {
 
     pub fn build(self) -> Self {
         self
+    }
+}
+
+impl<'a> Default for NetworkConfig<'a> {
+    fn default() -> Self {
+        NetworkConfig {
+            layers_sizes: vec![4, 3, 2],
+            new_act_fn: &SIGMOID,
+            new_cst_fn: &CROSS_ENTROPY,
+            has_softmax: true,
+        }
     }
 }
