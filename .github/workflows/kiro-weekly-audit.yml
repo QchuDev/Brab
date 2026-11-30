@@ -60,4 +60,6 @@ jobs:
           kiro-cli chat --no-interactive \
             --agent rust-auditor \
             --trust-all-tools \
-            "Audita el repositorio siguiendo el steering weekly-rust-audit.md. Ejecuta: 1) cargo fmt --check, cargo clippy y cargo test en stable, 2) cargo +$MSRV check para validar la MSRV, 3) cargo audit y cargo outdated. Revisa issues abiertos con 'gh issue list' antes de abrir nuevos con 'gh issue create'."
+            "Audita el repositorio siguiendo el steering weekly-rust-audit.md. \
+            Parte 1 (Auditoría técnica): Ejecuta 1) cargo fmt --check, cargo clippy y cargo test en stable, 2) cargo +$MSRV check para validar la MSRV, 3) cargo audit y cargo outdated. Revisa issues abiertos con 'gh issue list' antes de abrir nuevos hallazgos con 'gh issue create'. \
+            Parte 2 (Mejora continua): Analiza el código fuente, módulos, manejo de errores, APIs públicas, tests y dependencias del proyecto. Consulta 'gh issue list --label kiro-suggestion --state all --limit 50' para evitar repetir propuestas anteriores y crea exactamente 2 issues nuevos con 'gh issue create --label kiro-suggestion'. Cada sugerencia debe enfocarse en mejorar la calidad del proyecto (diseño/arquitectura, patrones idiomáticos de Rust, ergonomía de tipos/errores, rendimiento, observabilidad o buenas prácticas de repositorios Rust reconocidos), incluyendo: problema u oportunidad detectada con rutas de archivo concretas, propuesta de solución con ejemplo en Rust y beneficios esperados."

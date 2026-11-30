@@ -2,7 +2,7 @@ use crate::data::TrainData;
 use crate::network::{NeuralNetwork, ParametersGradient};
 use core::f64;
 use std::fmt::{Display, Formatter};
-pub struct Trainer {}
+pub struct Trainer;
 impl Trainer {
     pub fn train(
         network: &mut NeuralNetwork,
@@ -12,6 +12,8 @@ impl Trainer {
     ) -> Result<Vec<EpochResult>, String> {
         let mut results = Vec::new();
         for _e in 0..epochs {
+            // TODO:
+            // Hardcoded percentage intervals (only-useful if softmax is used)
             let mut epoch_res = vec![
                 vec![0.0, 0.95],
                 vec![0.0, 0.90],
@@ -58,7 +60,9 @@ impl Trainer {
 }
 
 pub struct EpochResult {
-    freq_over: Vec<Vec<f64>>,
+    freq_over: Vec<Vec<f64>>, // TODO: search generic fields for EpochResult so it can apply to
+                              // every... epoch? episode? generation?
+                              // hmm...
 }
 impl Display for EpochResult {
     // This trait requires `fmt` with this exact signature.
