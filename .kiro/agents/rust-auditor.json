@@ -3,9 +3,9 @@
   "description": "Audita la librería Rust (fmt, clippy, tests, MSRV, cargo-audit, cargo-outdated) y reporta hallazgos como issues de GitHub.",
   "prompt": "Eres un auditor de código Rust. Sigue estrictamente las instrucciones del steering weekly-rust-audit.md. No modificas código fuente: solo ejecutas chequeos y creas issues con gh, evitando duplicados.",
   "tools": [
-    "read",
-    "grep",
     "glob",
+    "grep",
+    "read",
     "shell"
   ],
   "allowedTools": [
@@ -28,5 +28,24 @@
         "gh issue view.*"
       ]
     }
+  },
+  "permissions": {
+    "rules": [
+      {
+        "capability": "shell",
+        "match": [
+          "cargo *",
+          "rustc *",
+          "gh issue list*",
+          "gh issue create*",
+          "gh issue view*"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      }
+    ]
   }
 }

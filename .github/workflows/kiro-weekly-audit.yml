@@ -3,7 +3,7 @@ name: Kiro Weekly Rust Audit
 on:
   schedule:
     # Se ejecuta todos los lunes a las 10:00 UTC (07:00 ART)
-    - cron: '0 10 * * 1'
+    - cron: '0 10 1 * *'
   workflow_dispatch: # Permite ejecutarlo manualmente desde la pestaña Actions para probar
 
 permissions:
