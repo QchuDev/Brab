@@ -16,6 +16,6 @@ pub trait BrabEnvironment<T: BrabState> {
 /// Return type for the Environment Actions
 pub enum EnvResult<T: BrabState> {
     EnvStep(T, f64, bool), // 0: State, 1: reward, 2: finished?
-    EnvReset(T),
-    EnvError(String),
+    EnvReset(T),           // 0: state
+    EnvError(String),      // 0: lovely message telling how you ****** **
 }

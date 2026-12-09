@@ -1,4 +1,7 @@
-use crate::network::{config::NetworkConfig, neural_network::NeuralNetwork};
+use crate::{
+    evolution::mutator::Mutator,
+    network::{config::NetworkConfig, neural_network::NeuralNetwork},
+};
 use std::cmp::Ordering;
 
 #[derive(Clone)]
@@ -14,6 +17,18 @@ impl Agent {
             score: 0,
             brain: NeuralNetwork::from_config(base_config),
         }
+    }
+
+    pub fn from_mutation(new_id: usize, other: &Agent) -> Self {
+        Agent {
+            id: new_id,
+            score: 0,
+            brain: Mutator::mutate(other.get_brain(), 0.2, 1.5),
+        }
+    }
+
+    pub fn get_brain(&self) -> NeuralNetwork {
+        self.brain.clone()
     }
 }
 
