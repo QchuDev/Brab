@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use crate::neural_functions::{ActivationFunction, CostFunction, CrossEntropy, Sigmoid};
 
+#[derive(Clone)]
 pub struct NetworkConfig {
     pub layers_sizes: Vec<usize>,
     pub new_act_fn: Arc<dyn ActivationFunction>,

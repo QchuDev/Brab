@@ -50,18 +50,6 @@ impl NetworkPersistence {
             file_data.push((format!("weights_{l}"), view));
         }
 
-        let activation_names: Vec<Vec<u8>> = (0..network.get_size())
-            .map(|l| network.get_layer(l).get_activation().name().into_bytes())
-            .collect();
-        for (l, buf) in activation_names.iter().enumerate() {
-            let view = TensorView::new(Dtype::U8, vec![buf.len()], buf)?;
-            file_data.push((format!("activation_{l}"), view));
-        }
-
-        let cost_name = network.get_cost_function().name().into_bytes();
-        let view = TensorView::new(Dtype::U8, vec![cost_name.len()], &cost_name)?;
-        file_data.push(("cost".to_string(), view));
-
         // 3) Serialize everything in one go.
         serialize_to_file(file_data, None, std::path::Path::new(file_path))?;
 

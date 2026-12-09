@@ -18,3 +18,6 @@ pub mod config;
 
 // Optimizers (these change somehow the parameters of a NeuralNetwork)
 pub mod optimizer;
+
+// Neural Evolution module
+pub mod evolution;

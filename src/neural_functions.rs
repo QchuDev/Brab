@@ -13,13 +13,11 @@ pub struct NeuralFunctionContext {
 pub trait ActivationFunction: Send + Sync {
     fn fun(&self, x: DVector<f64>) -> DVector<f64>;
     fn prime(&self, x: DVector<f64>) -> DVector<f64>;
-    fn name(&self) -> String;
 }
 
 pub trait CostFunction: Send + Sync {
     /// Search it up, its used for the backpropagation algorithm
     fn delta(&self, context: NeuralFunctionContext) -> DVector<f64>;
-    fn name(&self) -> String;
 }
 
 // ==================================== DEFAULT ACTIVATION FUNCTIONS ==========================================||
@@ -36,9 +34,6 @@ impl ActivationFunction for Sigmoid {
     }
     fn prime(&self, x: DVector<f64>) -> DVector<f64> {
         x.map(sigmoid_prime)
-    }
-    fn name(&self) -> String {
-        "sigmoid".to_string()
     }
 }
 fn sigmoid(x: f64) -> f64 {
@@ -63,9 +58,6 @@ impl ActivationFunction for SoftMax {
         self.fun(x.clone())
             .component_mul(&(DVector::repeat(x.nrows(), 1.0) - &self.fun(x)))
     }
-    fn name(&self) -> String {
-        "softmax".to_string()
-    }
 }
 
 #[derive(Default)]
@@ -82,9 +74,6 @@ impl ActivationFunction for ReLu {
     fn prime(&self, x: DVector<f64>) -> DVector<f64> {
         x.map(|e| if e < 0.0 { 0.0 } else { 1.0 })
     }
-    fn name(&self) -> String {
-        "relu".to_string()
-    }
 }
 
 // ==================================== DEFAULT COST FUNCTIONS ==========================================||
@@ -100,10 +89,6 @@ impl CostFunction for Mse {
         let sigmap_z = context.activ_fn.prime(context.z.clone());
         (context.a - context.y).component_mul(&sigmap_z)
     }
-
-    fn name(&self) -> String {
-        "mean square error".to_string()
-    }
 }
 
 #[derive(Default)]
@@ -116,9 +101,5 @@ impl CrossEntropy {
 impl CostFunction for CrossEntropy {
     fn delta(&self, context: NeuralFunctionContext) -> DVector<f64> {
         context.a - context.y
-    }
-
-    fn name(&self) -> String {
-        "cross entropy".to_string()
     }
 }
