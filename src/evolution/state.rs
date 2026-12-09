@@ -1,5 +1,5 @@
 use nalgebra::DVector;
 
-pub trait State {
+pub trait BrabState {
     fn get_sense(&self) -> &DVector<f64>;
 }
