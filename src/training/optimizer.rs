@@ -1,4 +1,4 @@
-use crate::network::{NeuralNetwork, ParametersGradient};
+use crate::network::neural_network::{NeuralNetwork, ParametersGradient};
 
 /// This traits for those that update parameters inside the network
 pub trait Optimizer {

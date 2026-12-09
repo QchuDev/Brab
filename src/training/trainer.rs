@@ -1,6 +1,5 @@
-use crate::data::TrainData;
-use crate::network::{NeuralNetwork, ParametersGradient};
-use crate::optimizer::Optimizer;
+use crate::training::optimizer::Optimizer;
+use crate::{network::neural_network::NeuralNetwork, training::data::TrainData};
 use core::f64;
 use std::fmt::{Display, Formatter};
 pub struct Trainer;

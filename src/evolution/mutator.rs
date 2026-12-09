@@ -1,4 +1,4 @@
-use crate::network::NeuralNetwork;
+use crate::network::neural_network::NeuralNetwork;
 pub struct Mutator;
 impl Mutator {
     /// Hand it a NeuralNetwork, a mutation rate and how much does the mutation change a value

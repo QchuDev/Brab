@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crate::neural_functions::{ActivationFunction, CostFunction, CrossEntropy, Sigmoid};
+use crate::network::neural_functions::{ActivationFunction, CostFunction, CrossEntropy, Sigmoid};
 
 #[derive(Clone)]
 pub struct NetworkConfig {

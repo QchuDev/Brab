@@ -1,6 +1,6 @@
-use crate::config::NetworkConfig;
-use crate::neural_functions::{ActivationFunction, CostFunction};
-use crate::neural_functions::{NeuralFunctionContext, SoftMax};
+use crate::network::config::NetworkConfig;
+use crate::network::neural_functions::{ActivationFunction, CostFunction};
+use crate::network::neural_functions::{NeuralFunctionContext, SoftMax};
 use core::f64;
 use nalgebra::{self, DMatrix, DVector};
 use rand::random;

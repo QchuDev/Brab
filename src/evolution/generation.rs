@@ -1,4 +1,4 @@
-use crate::{config::NetworkConfig, evolution::agent::Agent};
+use crate::{evolution::agent::Agent, network::config::NetworkConfig};
 use sorted_vec::SortedVec;
 
 pub struct Generation {

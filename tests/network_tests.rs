@@ -1,7 +1,7 @@
-use brab::{
+use brab::network::{
     config::NetworkConfig,
-    network::{Layer, NeuralNetwork},
     neural_functions::{ActivationFunction, CostFunction, NeuralFunctionContext},
+    neural_network::{Layer, NeuralNetwork},
 };
 use nalgebra::DVector;
 use std::sync::Arc;

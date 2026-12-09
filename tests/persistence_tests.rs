@@ -1,4 +1,6 @@
-use brab::{config::NetworkConfig, network::NeuralNetwork, persistence::NetworkPersistence};
+use brab::network::{
+    config::NetworkConfig, neural_network::NeuralNetwork, persistence::NetworkPersistence,
+};
 
 fn test_config() -> NetworkConfig {
     NetworkConfig::new().with_shape(&[2, 4, 2])

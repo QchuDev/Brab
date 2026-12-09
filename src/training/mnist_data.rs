@@ -1,5 +1,7 @@
-use brab::data::{DataProvider, TrainData};
 use mnist_reader::MnistReader;
+use nalgebra::DVector;
+
+use crate::training::data::{DataProvider, TrainData};
 
 pub struct MnistProvider {
     reader: MnistReader,

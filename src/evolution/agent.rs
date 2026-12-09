@@ -1,4 +1,4 @@
-use crate::{config::NetworkConfig, network::NeuralNetwork};
+use crate::network::{config::NetworkConfig, neural_network::NeuralNetwork};
 use std::cmp::Ordering;
 
 #[derive(Clone)]

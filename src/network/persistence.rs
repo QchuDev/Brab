@@ -4,7 +4,7 @@ use nalgebra::{DMatrix, DVector};
 use safetensors::{Dtype, SafeTensors, serialize_to_file, tensor::TensorView};
 use tuple_conv::TupleOrVec;
 
-use crate::{config::NetworkConfig, network::NeuralNetwork};
+use crate::network::{config::NetworkConfig, neural_network::NeuralNetwork};
 
 // TODO: Rework the persistence, save more stuff to load better
 
