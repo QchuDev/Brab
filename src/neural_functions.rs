@@ -1,65 +1,13 @@
-use std::collections::HashMap;
-
 use nalgebra::DVector;
+use std::sync::Arc;
 
-// ==================================== REGISTRY =========================================||
-
-// TODO:
-// Is a registry really needed for getting the funcions? better to send them directly into
-// network's config
-
-pub struct FunctionsRegistry {
-    activation_functions: HashMap<String, Box<dyn ActivationFunction>>,
-    cost_functions: HashMap<String, Box<dyn CostFunction>>,
-}
-impl FunctionsRegistry {
-    pub fn new() -> Self {
-        Self {
-            activation_functions: HashMap::new(),
-            cost_functions: HashMap::new(),
-        }
-    }
-
-    /// Default registry of built-in functions
-    pub fn with_defaults() -> Self {
-        let mut registry = Self::new();
-        registry.add_activation(Box::new(Sigmoid::new()));
-        registry.add_activation(Box::new(SoftMax::new()));
-        registry.add_cost(Box::new(CrossEntropy::new()));
-        registry.add_cost(Box::new(Mse::new()));
-        registry
-    }
-
-    pub fn add_activation(&mut self, new_activation: Box<dyn ActivationFunction>) {
-        self.activation_functions
-            .insert(new_activation.name(), new_activation);
-    }
-
-    pub fn add_cost(&mut self, new_cost: Box<dyn CostFunction>) {
-        self.cost_functions.insert(new_cost.name(), new_cost);
-    }
-
-    pub fn get_activation(&self, alias: &str) -> Option<&dyn ActivationFunction> {
-        self.activation_functions.get(alias).map(|b| b.as_ref())
-    }
-
-    pub fn get_cost(&self, alias: &str) -> Option<&dyn CostFunction> {
-        self.cost_functions.get(alias).map(|b| b.as_ref())
-    }
-}
-
-impl Default for FunctionsRegistry {
-    fn default() -> Self {
-        Self::with_defaults()
-    }
-}
 // ==================================== DOMAIN =========================================||
-pub struct NeuralFunctionContext<'a> {
-    pub z: &'a DVector<f64>,
-    pub a: &'a DVector<f64>,
-    pub y: &'a DVector<f64>,
-    pub cost_fn: &'a dyn CostFunction,
-    pub activ_fn: &'a dyn ActivationFunction,
+pub struct NeuralFunctionContext {
+    pub z: DVector<f64>,
+    pub a: DVector<f64>,
+    pub y: DVector<f64>,
+    pub cost_fn: Arc<dyn CostFunction>,
+    pub activ_fn: Arc<dyn ActivationFunction>,
 }
 
 pub trait ActivationFunction: Send + Sync {
@@ -99,6 +47,7 @@ fn sigmoid(x: f64) -> f64 {
 fn sigmoid_prime(x: f64) -> f64 {
     sigmoid(x) * (1f64 - sigmoid(x))
 }
+
 #[derive(Default)]
 pub struct SoftMax;
 impl SoftMax {
@@ -116,6 +65,25 @@ impl ActivationFunction for SoftMax {
     }
     fn name(&self) -> String {
         "softmax".to_string()
+    }
+}
+
+#[derive(Default)]
+pub struct ReLu;
+impl ReLu {
+    pub fn new() -> Self {
+        Self {}
+    }
+}
+impl ActivationFunction for ReLu {
+    fn fun(&self, x: DVector<f64>) -> DVector<f64> {
+        x.map(|e| e.max(0.0))
+    }
+    fn prime(&self, x: DVector<f64>) -> DVector<f64> {
+        x.map(|e| if e < 0.0 { 0.0 } else { 1.0 })
+    }
+    fn name(&self) -> String {
+        "relu".to_string()
     }
 }
 

@@ -4,7 +4,7 @@ use nalgebra::{DMatrix, DVector};
 use safetensors::{Dtype, SafeTensors, serialize_to_file, tensor::TensorView};
 use tuple_conv::TupleOrVec;
 
-use crate::{config::NetworkConfig, network::NeuralNetwork, neural_functions::FunctionsRegistry};
+use crate::{config::NetworkConfig, network::NeuralNetwork};
 
 // TODO: Rework the persistence, save more stuff to load better
 
@@ -70,8 +70,8 @@ impl NetworkPersistence {
 
     pub fn load<'a>(
         file_path: &str,
-        functions_registry: &'a FunctionsRegistry,
-    ) -> Result<NeuralNetwork<'a>, Box<dyn std::error::Error>> {
+        config: NetworkConfig,
+    ) -> Result<NeuralNetwork, Box<dyn Error>> {
         let file = std::fs::read(file_path)?;
         let tensors = SafeTensors::deserialize(&file)?;
 
@@ -85,20 +85,15 @@ impl NetworkPersistence {
         if num_layers == 0 {
             return Err("file doesnt contain layers".into());
         }
+        if num_layers != config.layers_sizes.len() {
+            return Err(
+                "[ERROR] Network layers ammount missmatch: file layers({num_layers})\tconfig layers({config.layers_sizes.len()})".into(),
+            );
+        }
 
         let mut biases: Vec<DVector<f64>> = Vec::with_capacity(num_layers);
         let mut new_weights: Vec<DMatrix<f64>> = Vec::with_capacity(num_layers - 1);
 
-        // All functions registered
-        let cost_bytes: &[u8] = tensors.tensor("cost")?.data();
-        let cost_name: String = String::from_utf8(cost_bytes.to_vec()).unwrap();
-
-        let mut activation_names: Vec<String> = Vec::new();
-        let mut l = 0;
-        while let Ok(t) = tensors.tensor(&format!("activation_{l}")) {
-            activation_names.push(String::from_utf8(t.data().to_vec()).unwrap());
-            l += 1;
-        }
         // We know its indexed like 'name_{i}' so we use it to bring the values
         // Extracting biases
         for l in 0..num_layers {
@@ -114,18 +109,20 @@ impl NetworkPersistence {
             let w_view = tensors.tensor(&format!("weights_{}", l))?;
             let (w_data, w_shape) = tensor_to_f64(&w_view);
 
+            // Check for missmatch on dimensions
+            if config.layers_sizes[l] != w_shape[1] {
+                let s = config.layers_sizes[l];
+                return Err(
+                    format!("[ERROR] Network dimension missmatch: file weight matrix shape({w_shape:?})\tconfig layer dim({s})").into(),
+                );
+            }
+
             let rows = w_shape[0];
             let cols = w_shape[1];
 
             let w = DMatrix::from_column_slice(rows, cols, &w_data);
             new_weights.push(w);
         }
-
-        // we create the default network for now
-        let config = NetworkConfig::new()
-            .with_shape(&network_shape)
-            .with_cost(functions_registry.get_cost(cost_name.as_str()).unwrap())
-            .build();
 
         let mut net = NeuralNetwork::from_config(config);
         for i in 0..num_layers {

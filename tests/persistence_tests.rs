@@ -1,17 +1,17 @@
-use brab::{
-    config::NetworkConfig, network::NeuralNetwork, neural_functions::FunctionsRegistry,
-    persistence::NetworkPersistence,
-};
+use brab::{config::NetworkConfig, network::NeuralNetwork, persistence::NetworkPersistence};
+
+fn test_config() -> NetworkConfig {
+    NetworkConfig::new().with_shape(&[2, 4, 2])
+}
 
 #[test]
 fn tets_save_and_load() {
     // how do I tests this...? simulate the use of safetensors is possible? is really necessary to
     // do it so abstract or mock it ?
 
-    let registry = FunctionsRegistry::default();
-    let mut network = NeuralNetwork::from_config(NetworkConfig::new().with_shape(&[2, 4, 2]));
+    let mut network = NeuralNetwork::from_config(test_config());
     let save_result = NetworkPersistence::save(&mut network, "tests/persistence_env/test_model");
-    let load_result = NetworkPersistence::load("tests/persistence_env/test_model", &registry);
+    let load_result = NetworkPersistence::load("tests/persistence_env/test_model", test_config());
 
     assert!(save_result.is_ok());
     assert!(load_result.is_ok());

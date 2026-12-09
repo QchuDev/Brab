@@ -1,6 +1,3 @@
-// All constants and defaults in use
-pub mod consts;
-
 // Training Data module for the API
 pub mod data;
 
@@ -18,3 +15,6 @@ pub mod training;
 
 // Builder module for Neural Network creation
 pub mod config;
+
+// Optimizers (these change somehow the parameters of a NeuralNetwork)
+pub mod optimizer;

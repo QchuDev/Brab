@@ -1,15 +1,14 @@
-use crate::{
-    consts::{CROSS_ENTROPY, SIGMOID},
-    neural_functions::{ActivationFunction, CostFunction},
-};
+use std::sync::Arc;
 
-pub struct NetworkConfig<'a> {
+use crate::neural_functions::{ActivationFunction, CostFunction, CrossEntropy, Sigmoid};
+
+pub struct NetworkConfig {
     pub layers_sizes: Vec<usize>,
-    pub new_act_fn: &'a dyn ActivationFunction,
-    pub new_cst_fn: &'a dyn CostFunction,
+    pub new_act_fn: Arc<dyn ActivationFunction>,
+    pub new_cst_fn: Arc<dyn CostFunction>,
     pub has_softmax: bool,
 }
-impl<'a> NetworkConfig<'a> {
+impl NetworkConfig {
     pub fn new() -> Self {
         Self::default()
     }
@@ -19,13 +18,13 @@ impl<'a> NetworkConfig<'a> {
         self
     }
 
-    pub fn with_activation(mut self, activation: &'a dyn ActivationFunction) -> Self {
-        self.new_act_fn = activation;
+    pub fn with_activation<T: ActivationFunction + 'static>(mut self, activation: T) -> Self {
+        self.new_act_fn = Arc::new(activation);
         self
     }
 
-    pub fn with_cost(mut self, cost: &'a dyn CostFunction) -> Self {
-        self.new_cst_fn = cost;
+    pub fn with_cost<T: CostFunction + 'static>(mut self, cost: T) -> Self {
+        self.new_cst_fn = Arc::new(cost);
         self
     }
 
@@ -33,18 +32,14 @@ impl<'a> NetworkConfig<'a> {
         self.has_softmax = true;
         self
     }
-
-    pub fn build(self) -> Self {
-        self
-    }
 }
 
-impl<'a> Default for NetworkConfig<'a> {
+impl Default for NetworkConfig {
     fn default() -> Self {
         NetworkConfig {
             layers_sizes: vec![4, 3, 2],
-            new_act_fn: &SIGMOID,
-            new_cst_fn: &CROSS_ENTROPY,
+            new_act_fn: Arc::new(Sigmoid),
+            new_cst_fn: Arc::new(CrossEntropy),
             has_softmax: true,
         }
     }

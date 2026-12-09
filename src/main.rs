@@ -1,5 +1,8 @@
 use brab::{
-    config::NetworkConfig, network::NeuralNetwork, neural_functions::FunctionsRegistry,
+    config::NetworkConfig,
+    network::NeuralNetwork,
+    neural_functions::{CrossEntropy, Sigmoid},
+    persistence::NetworkPersistence,
     training::EpochResult,
 };
 use nalgebra::DVector;
@@ -7,24 +10,16 @@ use nalgebra::DVector;
 include!("mnist_data.rs");
 
 fn main() {
-    let registry = FunctionsRegistry::default();
-    let sigmoid = registry.get_activation("sigmoid").unwrap();
-    let cross_entropy = registry.get_cost("cross entropy").unwrap();
-
-    let mut network = NeuralNetwork::from_config(
-        NetworkConfig::new()
-            .with_shape(&[784, 16, 8, 4, 10])
-            .with_activation(sigmoid)
-            .with_cost(cross_entropy)
-            .with_sofmax() // last layer uses softmax
-            .build(),
+    let load_res = NetworkPersistence::load(
+        "models/test_001",
+        NetworkConfig::default().with_shape(&[2, 2, 3]),
     );
-    println!("{}", network.get_weight(0));
-}
-
-pub fn print_results(results: Vec<EpochResult>) {
-    results
-        .iter()
-        .enumerate()
-        .for_each(|(i, e_res)| println!("Results of epoch {}: \n{}", (i + 1), e_res));
+    match load_res {
+        Ok(net) => {
+            println!("Corrctly loaded");
+        }
+        Err(msg) => {
+            println!("{msg}");
+        }
+    }
 }

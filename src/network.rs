@@ -1,34 +1,33 @@
 use crate::config::NetworkConfig;
-use crate::consts::SOFTMAX;
-use crate::neural_functions::NeuralFunctionContext;
 use crate::neural_functions::{ActivationFunction, CostFunction};
+use crate::neural_functions::{NeuralFunctionContext, SoftMax};
 use core::f64;
 use nalgebra::{self, DMatrix, DVector};
 use rand::random;
+use std::sync::Arc;
 
 /*
     On this NeuralNetwork we distinguish the hidden layers from the input and output ones
 */
-#[derive(Clone)]
-pub struct NeuralNetwork<'a> {
-    layers: Vec<Layer<'a>>,       // layers of neurons: current activation values
-    weights: Vec<DMatrix<f64>>,   // in-between weights matrices
-    num_layers: usize,            // number of layers
-    cst_fn: &'a dyn CostFunction, // cost function
+pub struct NeuralNetwork {
+    layers: Vec<Layer>,            // layers of neurons: current activation values
+    weights: Vec<DMatrix<f64>>,    // in-between weights matrices
+    num_layers: usize,             // number of layers
+    cst_fn: Arc<dyn CostFunction>, // cost function
 }
-impl<'a> NeuralNetwork<'a> {
+impl NeuralNetwork {
     /// Create a NEW Neural Network by passing size of each layer
-    pub fn from_config(config: NetworkConfig<'a>) -> Self {
+    pub fn from_config(config: NetworkConfig) -> Self {
         let new_num_layers = config.layers_sizes.len();
 
         // Create each layer of zeros with the specified sizes
         let mut new_layers = vec![];
         for (i, size) in config.layers_sizes.iter().enumerate() {
             if i == config.layers_sizes.len() - 1 && config.has_softmax {
-                new_layers.push(Layer::new(*size, &SOFTMAX));
+                new_layers.push(Layer::new(*size, Arc::new(SoftMax)));
                 break;
             }
-            new_layers.push(Layer::new(*size, config.new_act_fn));
+            new_layers.push(Layer::new(*size, Arc::clone(&config.new_act_fn)));
         }
 
         // Create each in-between matrix of random weights
@@ -52,7 +51,7 @@ impl<'a> NeuralNetwork<'a> {
     /// Feed with an input to update the layers of the Neural Network
     pub fn feed_forward(&mut self, input: DVector<f64>) -> Result<(), &str> {
         if input.len() != self.layers[0].get_a().len() {
-            return Err("Input needs to be the same size as input layer");
+            return Err("[ERROR] Input needs to be the same size as input layer");
         }
 
         self.layers[0].set_a(input);
@@ -67,7 +66,7 @@ impl<'a> NeuralNetwork<'a> {
         Ok(())
     }
 
-    // Called to get the  partial derivatives
+    // Called to get the  partial derivatives of each parameter
     pub fn backprop(&mut self, expected: DVector<f64>) -> Option<ParametersGradient> {
         // Vector to save tje errors for each layer
         let mut deltas: Vec<DVector<f64>> = Vec::new();
@@ -78,11 +77,11 @@ impl<'a> NeuralNetwork<'a> {
 
         // Compute output_error
         let context: NeuralFunctionContext = NeuralFunctionContext {
-            a: self.get_output(),
-            y: &expected,
-            z: &self.layers[self.num_layers - 1].z,
-            activ_fn: self.layers[self.num_layers - 1].activation,
-            cost_fn: self.cst_fn,
+            a: self.get_output().clone(),
+            y: expected,
+            z: self.layers[self.num_layers - 1].get_z().clone(),
+            activ_fn: Arc::clone(&self.layers[self.num_layers - 1].activation),
+            cost_fn: Arc::clone(&self.cst_fn),
         };
         deltas[self.num_layers - 1] = self.cst_fn.delta(context);
 
@@ -131,7 +130,7 @@ impl<'a> NeuralNetwork<'a> {
         self.layers[i].get_b()
     }
 
-    pub fn get_layer(&mut self, i: usize) -> &Layer<'_> {
+    pub fn get_layer(&mut self, i: usize) -> &Layer {
         &self.layers[i]
     }
 
@@ -141,22 +140,21 @@ impl<'a> NeuralNetwork<'a> {
     }
 
     pub fn get_cost_function(&self) -> &dyn CostFunction {
-        self.cst_fn
+        self.cst_fn.as_ref()
     }
 }
 
 /*
     Layer struct contains a, z and b column vectors. Also a reference to the activation function in use
 */
-#[derive(Clone)]
-pub struct Layer<'a> {
+pub struct Layer {
     z: DVector<f64>, // weigthed inputs    z = b * a + b
     a: DVector<f64>, // activations : a = s(z)
     b: DVector<f64>, // biase
-    activation: &'a dyn ActivationFunction,
+    activation: Arc<dyn ActivationFunction>,
 }
-impl<'a> Layer<'a> {
-    pub fn new(size: usize, activation_function: &'a dyn ActivationFunction) -> Layer<'a> {
+impl Layer {
+    pub fn new(size: usize, activation_function: Arc<dyn ActivationFunction>) -> Layer {
         Layer {
             a: DVector::zeros(size),
             z: DVector::zeros(size),
@@ -190,7 +188,7 @@ impl<'a> Layer<'a> {
     }
 
     pub fn get_activation(&self) -> &dyn ActivationFunction {
-        self.activation
+        self.activation.as_ref()
     }
 }
 

@@ -4,6 +4,7 @@ use brab::{
     neural_functions::{ActivationFunction, CostFunction, NeuralFunctionContext},
 };
 use nalgebra::DVector;
+use std::sync::Arc;
 
 // yeah... there are no tests by now
 //
@@ -35,7 +36,7 @@ impl CostFunction for DummyCost {
 #[test]
 fn test_layers() {
     let dim = 3;
-    let mut layer = Layer::new(dim, &DummyActivation {});
+    let mut layer = Layer::new(dim, Arc::new(DummyActivation {}));
 
     layer.set_a(DVector::repeat(3, 1.0));
     layer.set_z(DVector::repeat(3, 1.0));
@@ -50,8 +51,8 @@ fn test_layers() {
 fn test_network_feed() {
     let config = NetworkConfig::new()
         .with_shape(&[3, 4, 4])
-        .with_activation(&DummyActivation {})
-        .with_cost(&DummyCost {})
+        .with_activation(DummyActivation {})
+        .with_cost(DummyCost {})
         .with_sofmax();
 
     let mut net = NeuralNetwork::from_config(config);
