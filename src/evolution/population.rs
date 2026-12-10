@@ -5,9 +5,9 @@ use crate::{evolution::agent::Agent, network::config::NetworkConfig};
 #[derive(Clone)]
 pub struct Population(Vec<Agent>);
 impl Population {
-    pub fn new(base_config: NetworkConfig, n: usize) -> Self {
+    pub fn new(base_config: NetworkConfig, num_agents: usize) -> Self {
         let mut new_nns = vec![];
-        for _ in 0..n {
+        for _ in 0..num_agents {
             new_nns.push(Agent::new(base_config.clone()));
         }
 
@@ -22,7 +22,7 @@ impl Population {
             return Population(self.0.clone());
         }
 
-        let new_population = &mut self.get_best(n);
+        let new_population = &mut self.take_best_reset(n);
         let created_agents = &mut vec![];
 
         // Populate the missing
@@ -31,14 +31,6 @@ impl Population {
         }
 
         new_population.append(created_agents);
-
-        // Error Check
-        let new_len = new_population.len();
-        if population_len != new_len {
-            println!(
-                "[ERROR] Population ammount changed : p_len {population_len} - new_len {new_len}"
-            )
-        }
 
         Population(new_population.clone())
     }
@@ -49,8 +41,15 @@ impl Population {
 
     pub fn get_best(&self, n: usize) -> Vec<Agent> {
         let sorted = &mut SortedVec::from_unsorted(self.0.clone()).to_vec();
+        sorted.reverse();
         sorted.truncate(n);
         sorted.to_vec()
+    }
+
+    pub fn take_best_reset(&self, n: usize) -> Vec<Agent> {
+        let mut best = self.get_best(n);
+        best.iter_mut().for_each(Agent::reset_score);
+        best
     }
 
     pub fn get_mut_agents(&mut self) -> Vec<&mut Agent> {

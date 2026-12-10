@@ -21,6 +21,14 @@ pub struct Simulator<S: BrabState, T: BrabEnvironment<S>> {
 }
 
 impl<S: BrabState, T: BrabEnvironment<S>> Simulator<S, T> {
+    pub fn new(env: T, popu: Population) -> Self {
+        Self {
+            env: env,
+            population: popu,
+            _phantomdata: PhantomData,
+        }
+    }
+
     pub fn run(&mut self, n_eps: usize, n_best: usize) -> Vec<EpisodeResult> {
         let env = &mut self.env;
 
@@ -33,7 +41,6 @@ impl<S: BrabState, T: BrabEnvironment<S>> Simulator<S, T> {
             let mut highest_score = 0.0;
             let mut avg_score = 0.0;
             let population_size = self.population.size();
-
             for agent in self.population.get_mut_agents() {
                 // 0. Initial state
                 let mut current_state: S = env.reset().0;
@@ -56,9 +63,10 @@ impl<S: BrabState, T: BrabEnvironment<S>> Simulator<S, T> {
                                 break;
                             }
                         }
-                        // We catch any error at environment step
+                        // We catch any error at environment step and break the loop
                         EnvStep::EnvError(msg) => {
-                            println!("[ERROR] {msg}")
+                            println!("[ERROR] {msg}");
+                            break;
                         }
                     }
                 }
@@ -66,6 +74,7 @@ impl<S: BrabState, T: BrabEnvironment<S>> Simulator<S, T> {
             // Save the data from the
             all_episode_results.push(EpisodeResult(highest_score, avg_score));
             self.population = self.population.keep_best(n_best);
+
             println!("Completed Episode {i}");
         }
 

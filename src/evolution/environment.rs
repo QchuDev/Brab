@@ -7,10 +7,10 @@ use crate::evolution::state::BrabState;
 /// - action: nalgebra vector with f64 values
 pub trait BrabEnvironment<T: BrabState> {
     /// Here you should update your environment and react to the Agent's Action
-    fn step(&self, action: DVector<f64>) -> EnvStep<T>;
+    fn step(&mut self, action: DVector<f64>) -> EnvStep<T>;
 
     /// Return to the original state
-    fn reset(&self) -> EnvReset<T>;
+    fn reset(&mut self) -> EnvReset<T>;
 }
 
 /// Return type for the Environment Actions

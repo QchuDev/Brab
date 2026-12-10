@@ -22,7 +22,7 @@ impl Agent {
     pub fn from_mutation(other: &Agent) -> Self {
         Agent {
             score: 0,
-            brain: Mutator::mutate(other.get_brain(), 0.2, 1.5),
+            brain: Mutator::mutate(other.get_brain(), 0.01, 0.5),
         }
     }
 
@@ -32,6 +32,10 @@ impl Agent {
 
     pub fn get_score(&self) -> u32 {
         self.score
+    }
+
+    pub fn reset_score(&mut self) {
+        self.score = 0;
     }
 
     pub fn get_brain(&self) -> NeuralNetwork {

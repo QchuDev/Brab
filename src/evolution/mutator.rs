@@ -10,7 +10,7 @@ impl Mutator {
                 continue;
             }
             let weight = new_nn.get_weight(l);
-            println!("Original: {weight}");
+            //println!("Original: {weight}");
 
             let mut new_weight = weight.clone();
             for (i, w) in weight.iter().enumerate() {
@@ -23,9 +23,9 @@ impl Mutator {
             }
 
             new_nn.set_weight(l, new_weight.clone());
-            println!("New: {new_weight}");
+            //println!("New: {new_weight}");
 
-            println!();
+            //println!();
         }
         new_nn
     }
