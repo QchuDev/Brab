@@ -7,15 +7,16 @@ use crate::evolution::state::BrabState;
 /// - action: nalgebra vector with f64 values
 pub trait BrabEnvironment<T: BrabState> {
     /// Here you should update your environment and react to the Agent's Action
-    fn step(action: DVector<f64>) -> EnvResult<T>;
+    fn step(&self, action: DVector<f64>) -> EnvStep<T>;
 
     /// Return to the original state
-    fn reset() -> EnvResult<T>;
+    fn reset(&self) -> EnvReset<T>;
 }
 
 /// Return type for the Environment Actions
-pub enum EnvResult<T: BrabState> {
-    EnvStep(T, f64, bool), // 0: State, 1: reward, 2: finished?
-    EnvReset(T),           // 0: state
-    EnvError(String),      // 0: lovely message telling how you ****** **
+pub enum EnvStep<T: BrabState> {
+    EnvOk(T, u32, bool), // 0: State, 1: reward, 2: finished?
+    EnvError(String),    // 0: lovely message telling how you ****** **
 }
+
+pub struct EnvReset<T: BrabState>(pub T); // 0: state

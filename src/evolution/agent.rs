@@ -1,3 +1,5 @@
+use nalgebra::DVector;
+
 use crate::{
     evolution::mutator::Mutator,
     network::{config::NetworkConfig, neural_network::NeuralNetwork},
@@ -6,29 +8,39 @@ use std::cmp::Ordering;
 
 #[derive(Clone)]
 pub struct Agent {
-    id: usize,
     score: u32, // 'fitness'
     brain: NeuralNetwork,
 }
 impl Agent {
-    pub fn new(new_id: usize, base_config: NetworkConfig) -> Self {
+    pub fn new(base_config: NetworkConfig) -> Self {
         Self {
-            id: new_id,
             score: 0,
             brain: NeuralNetwork::from_config(base_config),
         }
     }
 
-    pub fn from_mutation(new_id: usize, other: &Agent) -> Self {
+    pub fn from_mutation(other: &Agent) -> Self {
         Agent {
-            id: new_id,
             score: 0,
             brain: Mutator::mutate(other.get_brain(), 0.2, 1.5),
         }
     }
 
+    pub fn add_score(&mut self, add: u32) {
+        self.score += add;
+    }
+
+    pub fn get_score(&self) -> u32 {
+        self.score
+    }
+
     pub fn get_brain(&self) -> NeuralNetwork {
         self.brain.clone()
+    }
+
+    pub fn get_action(&mut self, state_vector: DVector<f64>) -> DVector<f64> {
+        let _ = self.brain.feed_forward(state_vector);
+        self.brain.get_output().clone()
     }
 }
 

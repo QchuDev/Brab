@@ -1,5 +1,7 @@
 pub mod agent;
 pub mod environment;
-pub mod generation;
+pub mod episode;
 pub mod mutator;
+pub mod population;
+pub mod simulator;
 pub mod state;
