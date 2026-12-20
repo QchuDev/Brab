@@ -31,7 +31,6 @@ impl<S: BrabState, T: BrabEnvironment<S>> Simulator<S, T> {
 
     pub fn run(&mut self, n_eps: usize, n_best: usize) -> Vec<EpisodeResult> {
         let env = &mut self.env;
-        env.setup();
 
         let n_eps = n_eps.max(1);
         let mut all_episode_results = vec![];

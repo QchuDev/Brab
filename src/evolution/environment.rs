@@ -6,9 +6,6 @@ use crate::evolution::state::BrabState;
 /// Implementations of
 /// - action: nalgebra vector with f64 values
 pub trait BrabEnvironment<T: BrabState> {
-    /// Called at the start of the simulation
-    fn setup(&mut self);
-
     /// Here you should update your environment and react to the Agent's Action
     fn step(&mut self, action: DVector<f64>) -> EnvStep<T>;
 
