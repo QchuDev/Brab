@@ -4,7 +4,7 @@ use crate::evolution::{
     environment::{BrabEnvironment, EnvStep},
     episode::EpisodeResult,
     population::Population,
-    state::BrabState,
+    state::State,
 };
 
 // How the simulator should do
@@ -14,18 +14,16 @@ use crate::evolution::{
 // 4. repeat for each agent in population, until env tells to stop
 // Once it stops, it couns as an episode.
 // We get the episode results (best N agents, highest score, avg score)
-pub struct Simulator<S: BrabState, T: BrabEnvironment<S>> {
+pub struct Simulator<T: BrabEnvironment> {
     env: T,
     population: Population,
-    _phantomdata: PhantomData<S>,
 }
 
-impl<S: BrabState, T: BrabEnvironment<S>> Simulator<S, T> {
+impl<T: BrabEnvironment> Simulator<T> {
     pub fn new(env: T, popu: Population) -> Self {
         Self {
             env: env,
             population: popu,
-            _phantomdata: PhantomData,
         }
     }
 
@@ -43,10 +41,10 @@ impl<S: BrabState, T: BrabEnvironment<S>> Simulator<S, T> {
             let population_size = self.population.size();
             for agent in self.population.get_mut_agents() {
                 // 0. Initial state
-                let mut current_state: S = env.reset().0;
+                let mut current_state= env.reset().0;
                 loop {
                     // 1. Feed state to agent
-                    let action = agent.get_action(current_state.get_sense());
+                    let action = agent.get_action(current_state.0);
 
                     // 2. Pass action to environment
                     let env_result = env.step(action);
