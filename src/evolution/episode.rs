@@ -1,3 +1,4 @@
+use std::fmt::Debug;
 // lets save some statistics
 // - highest score
 // - avg score

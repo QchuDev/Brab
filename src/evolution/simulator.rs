@@ -31,11 +31,12 @@ impl<S: BrabState, T: BrabEnvironment<S>> Simulator<S, T> {
 
     pub fn run(&mut self, n_eps: usize, n_best: usize) -> Vec<EpisodeResult> {
         let env = &mut self.env;
+        env.setup();
 
         let n_eps = n_eps.max(1);
         let mut all_episode_results = vec![];
         for i in 0..n_eps {
-            println!("Starting episode {i} ...");
+            // println!("Starting episode {i} ...");
 
             // Some data to retrieve from episode
             let mut highest_score = 0.0;
@@ -65,7 +66,7 @@ impl<S: BrabState, T: BrabEnvironment<S>> Simulator<S, T> {
                         }
                         // We catch any error at environment step and break the loop
                         EnvStep::EnvError(msg) => {
-                            println!("[ERROR] {msg}");
+                            println!("[ERROR] [Episode idx: {i}] {msg}");
                             break;
                         }
                     }
@@ -75,7 +76,7 @@ impl<S: BrabState, T: BrabEnvironment<S>> Simulator<S, T> {
             all_episode_results.push(EpisodeResult(highest_score, avg_score));
             self.population = self.population.keep_best(n_best);
 
-            println!("Completed Episode {i}");
+            // println!("Completed Episode {i}");
         }
 
         all_episode_results

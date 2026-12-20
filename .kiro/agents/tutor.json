@@ -23,7 +23,16 @@
       {
         "capability": "fs_read",
         "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
       }
     ]
+  },
+  "kiroUpgrade": {
+    "revision": 5,
+    "fingerprint": "sha256:6dd51c450eae5448474192e011fe249b3f3bb4a65358fd09a751ff0ec3cc093d",
+    "source": "sha256:d4c3b49c7b9334d038090bd2a9942379b04d817045197ce7a8b00b6229e7919c"
   }
 }

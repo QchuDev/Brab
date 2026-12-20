@@ -10,7 +10,6 @@ impl Population {
         for _ in 0..num_agents {
             new_nns.push(Agent::new(base_config.clone()));
         }
-
         Self(new_nns)
     }
 
