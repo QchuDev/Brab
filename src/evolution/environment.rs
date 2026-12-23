@@ -14,9 +14,10 @@ pub trait BrabEnvironment {
 }
 
 /// Return type for the Environment Actions
+#[derive(Debug)]
 pub enum EnvStep {
     EnvOk(State, u32, bool), // 0: State, 1: reward, 2: finished?
-    EnvError(String),    // 0: lovely message telling how you ****** **
+    EnvError(String),        // 0: lovely message telling how you ****** **
 }
 
 pub struct EnvReset(pub State); // 0: state

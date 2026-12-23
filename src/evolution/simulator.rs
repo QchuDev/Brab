@@ -1,10 +1,9 @@
-use std::{marker::PhantomData, vec};
+use std::vec;
 
 use crate::evolution::{
     environment::{BrabEnvironment, EnvStep},
     episode::EpisodeResult,
     population::Population,
-    state::State,
 };
 
 // How the simulator should do
@@ -41,7 +40,7 @@ impl<T: BrabEnvironment> Simulator<T> {
             let population_size = self.population.size();
             for agent in self.population.get_mut_agents() {
                 // 0. Initial state
-                let mut current_state= env.reset().0;
+                let mut current_state = env.reset().0;
                 loop {
                     // 1. Feed state to agent
                     let action = agent.get_action(current_state.0);
