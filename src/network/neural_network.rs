@@ -50,7 +50,7 @@ impl NeuralNetwork {
     }
 
     /// Feed with an input to update the layers of the Neural Network
-    pub fn feed_forward(&mut self, input: DVector<f64>) -> Result<(), &str> {
+    pub fn feed_forward(&mut self, input: DVector<f64>) -> Result<&DVector<f64>, &str> {
         if input.len() != self.layers[0].get_a().len() {
             return Err("[ERROR] Input needs to be the same size as input layer");
         }
@@ -64,7 +64,7 @@ impl NeuralNetwork {
             let new_a = self.layers[i].activation.fun(new_z);
             self.layers[i].set_a(new_a);
         }
-        Ok(())
+        Ok(self.get_output())
     }
 
     // Called to get the  partial derivatives of each parameter

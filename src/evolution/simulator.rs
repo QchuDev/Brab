@@ -6,6 +6,13 @@ use crate::evolution::{
     population::Population,
 };
 
+// NOTE: this will not work, if its for Bevy then should make it for it. By now this module will be
+// hidden. Start of brab::bevy --> 23/12/2026
+// .
+// The main problem with this approach is that it WRAPS the application where it runs. Kinda, as Im
+// using bevy it does. So, lets first implement the system to nicely fit into this game engine
+//
+
 // How the simulator should do
 // 1. Hand env state to agent + get action from it
 // 2. Pass action to Env: step(action) -> (new_state, reward, has_finished)
