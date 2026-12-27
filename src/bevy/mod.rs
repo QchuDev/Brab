@@ -15,15 +15,15 @@ use nalgebra::DVector;
 /// Wrapps he NeuralNetowork to think by consuming the Observation Component & returning ouput into
 /// Action Component
 #[derive(Component)]
-pub struct Brain(NeuralNetwork);
+pub struct Brain(pub NeuralNetwork);
 
 /// Feed here the observations made by an Agent to think later
 #[derive(Component)]
-pub struct Observation(DVector<f64>);
+pub struct Observation(pub DVector<f64>);
 
 /// Retrieve here the ouput action after thinking
 #[derive(Component)]
-pub struct Action(DVector<f64>);
+pub struct Action(pub DVector<f64>);
 
 /// Queries (Observation, Brain, Action) entities to write Action by passing Observation to Brain
 pub fn think(agents: Query<(&Observation, &mut Brain, &mut Action)>) {
