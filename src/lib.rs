@@ -5,7 +5,7 @@ pub mod training;
 pub mod network;
 
 // Neural Evolution module (Agent, State, Environment, Generation)
-mod evolution; // NOTE: disable by now
+pub mod evolution;
 
 // Implementation for bevy
 pub mod bevy;
